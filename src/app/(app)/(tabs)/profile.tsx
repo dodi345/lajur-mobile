@@ -172,6 +172,7 @@ export default function ProfileScreen() {
               detail={data.counts.openDebts > 0 ? `${data.counts.openDebts} belum lunas` : undefined}
               onPress={() => router.push("/debts")}
             />
+            <MenuLink icon="CalendarCheck" label="Pemasukan otomatis" onPress={() => router.push("/recurring")} />
             <MenuLink icon="Tag" label="Kategori" onPress={() => router.push("/categories")} />
             <MenuLink icon="Trash" label="Sampah" detail={data.counts.trash > 0 ? String(data.counts.trash) : undefined} onPress={() => router.push("/trash")} />
             <MenuLink

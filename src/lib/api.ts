@@ -248,6 +248,27 @@ export type TransactionInput = {
 
 export type SaveResult = { id: number; warning?: string };
 
+/** Pemasukan otomatis (US-47) = recurringForDisplay web. nextDate null = dijeda; problem = dompet/kategori diarsipkan (BR-52). */
+export type RecurringIncome = {
+  id: number;
+  amount: number;
+  walletId: number;
+  walletName: string;
+  walletType: WalletType;
+  walletBrand: string | null;
+  categoryId: number;
+  categoryName: string;
+  categoryIcon: string | null;
+  dayOfMonth: number;
+  note: string | null;
+  paused: boolean;
+  lastRecordedOn: string | null;
+  problem: string | null;
+  nextDate: string | null;
+};
+
+export type RecurringInput = { amount: number | null; walletId: number | null; categoryId: number | null; dayOfMonth: number; note: string };
+
 export type ProfileResponse = {
   profile: Profile;
   demo: boolean;

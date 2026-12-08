@@ -1,6 +1,6 @@
 import { renderRouter, screen } from "expo-router/testing-library";
 import type { ReactNode } from "react";
-import type { Category, Goal, Home, MonthlySummary, Profile, Transaction, Wallet } from "@/lib/api";
+import type { Category, Goal, Home, MonthlySummary, Profile, RecurringIncome, Transaction, Wallet } from "@/lib/api";
 
 // Smoke test: setiap layar setelah login dirender dengan data contoh (bentuk sama dengan /api/v1)
 // tanpa crash dan tanpa console.error. Tab bar native diganti Stack (tidak bisa dirender di Jest).
@@ -83,6 +83,12 @@ const home: Home = {
   lastWalletId: 2,
 };
 const categories: Category[] = [{ id: 3, name: "Makan", kind: "expense", icon: "BowlRice", usageCount: 4 }];
+const incomeCategories: Category[] = [{ id: 4, name: "Gaji", kind: "income", icon: "Briefcase", usageCount: 2 }];
+const salary: RecurringIncome = {
+  id: 40, amount: 4_100_000, walletId: 1, walletName: "BCA Utama", walletType: "bank", walletBrand: "bca",
+  categoryId: 4, categoryName: "Gaji", categoryIcon: "Briefcase", dayOfMonth: 5, note: null, paused: false,
+  lastRecordedOn: "2026-11-05", problem: null, nextDate: "2026-12-05",
+};
 const debt = {
   id: 30, name: "Piutang: Andi", type: "receivable", counterparty: "Andi", dueDate: "2026-11-20", balance: 60_000, total: 100_000,
   lastDate: "2026-11-24", archived: false, remaining: 60_000, settled: false, due: { text: "Lewat jatuh tempo 5 hari", overdue: true },
@@ -127,7 +133,7 @@ function apiResponse(path: string): unknown {
     },
     "/api/v1/categories": url.searchParams.get("view") === "manage"
       ? { active: categories.map((category) => ({ ...category, archivedAt: null })), archived: [] }
-      : { categories },
+      : { categories: url.searchParams.get("kind") === "income" ? incomeCategories : categories },
     "/api/v1/transactions": {
       month: "2026-11",
       today: "2026-11-25",
@@ -146,6 +152,8 @@ function apiResponse(path: string): unknown {
     "/api/v1/categories/3": { category: { ...categories[0], archivedAt: null } },
     "/api/v1/trash": { items: [{ ...transactions[0], daysAgo: 6 }] },
     "/api/v1/summary": { month: "2026-11", summary },
+    "/api/v1/recurring": { today: "2026-11-25", recurring: [salary] },
+    "/api/v1/recurring/40": { today: "2026-11-25", recurring: salary },
   };
   if (!(url.pathname in routes)) throw new Error(`Rute API tidak terduga: ${url.pathname}`);
   return routes[url.pathname];
@@ -193,6 +201,9 @@ const cases: [string, string | RegExp][] = [
   ["/categories", "4 transaksi"],
   ["/category/3", "Dipakai di 4 transaksi"],
   ["/trash", /dihapus 6 hari lalu/],
+  ["/recurring", "Tiap tanggal 5 · ke BCA Utama"],
+  ["/recurring/new", "Dicatat otomatis sebagai pemasukan setiap bulan, mulai tanggal berikutnya yang belum lewat."],
+  ["/recurring/40", "Berikutnya dicatat 5 Des 2026"],
   // Sudah punya dompet → bukan onboarding lagi: "Tambah dompet" biasa dengan form yang sama.
   ["/onboarding", "Simpan & tambah dompet lain"],
   ["/sessions", "Terakhir aktif 24 Nov 2026, 14.05"],

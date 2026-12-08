@@ -289,22 +289,23 @@ function NoteButton({ onPress }: { onPress: () => void }) {
   );
 }
 
-function CategoryGrid({
+/** Kotak kategori 3 kolom. Dengan `onShowAll`: hanya 5 teratas + "Lainnya…" (form transaksi); tanpa: semua. */
+export function CategoryGrid({
   categories,
   selected,
   onSelect,
-  showAll,
+  showAll = false,
   onShowAll,
 }: {
   categories: Category[];
   selected: number | null;
   onSelect: (id: number) => void;
-  showAll: boolean;
-  onShowAll: () => void;
+  showAll?: boolean;
+  onShowAll?: () => void;
 }) {
   const theme = useTheme();
   const selectedHidden = selected !== null && categories.findIndex((category) => category.id === selected) >= TOP_CATEGORIES;
-  const collapsed = !showAll && !selectedHidden && categories.length > TOP_CATEGORIES;
+  const collapsed = onShowAll !== undefined && !showAll && !selectedHidden && categories.length > TOP_CATEGORIES;
   const visible = collapsed ? categories.slice(0, TOP_CATEGORIES) : categories;
   return (
     <View style={styles.grid}>

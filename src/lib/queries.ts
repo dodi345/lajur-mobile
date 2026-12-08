@@ -12,6 +12,8 @@ import {
   type MessageResult,
   type MonthlySummary,
   type ProfileResponse,
+  type RecurringIncome,
+  type RecurringInput,
   type SavingsWalletOption,
   type SaveResult,
   type Transaction,
@@ -353,6 +355,56 @@ export function useSetCategoryArchived(id: number) {
     mutationFn: (archived: boolean) =>
       request<MessageResult>(`/api/v1/categories/${id}/${archived ? "archive" : "restore"}`, { method: "POST" }),
     onSuccess: refresh,
+  });
+}
+
+// ── Pemasukan otomatis (US-47) ───────────────────────────────────────────────────────────────────
+
+export function useRecurringIncomes() {
+  return useQuery({
+    queryKey: ["recurring"],
+    queryFn: async () => (await request<{ today: string; recurring: RecurringIncome[] }>("/api/v1/recurring")).recurring,
+  });
+}
+
+export function useRecurringIncome(id: number) {
+  return useQuery({
+    queryKey: ["recurring", id],
+    queryFn: async () => (await request<{ today: string; recurring: RecurringIncome }>(`/api/v1/recurring/${id}`)).recurring,
+  });
+}
+
+/** Buat (tanpa id) atau ubah aturan. Bisa langsung mencatat transaksi (jadwalnya hari ini) → semua data dimuat ulang. */
+export function useSaveRecurringIncome(id?: number) {
+  const refresh = useRefreshAll();
+  return useMutation({
+    mutationFn: (input: RecurringInput) =>
+      request<{ id?: number; message: string }>(id ? `/api/v1/recurring/${id}` : "/api/v1/recurring", {
+        method: id ? "PATCH" : "POST",
+        body: input,
+      }),
+    onSuccess: refresh,
+  });
+}
+
+/** Jeda (true) atau aktifkan lagi (false), BR-53. */
+export function useSetRecurringPaused(id: number) {
+  const refresh = useRefreshAll();
+  return useMutation({
+    mutationFn: (paused: boolean) => request<MessageResult>(`/api/v1/recurring/${id}/${paused ? "pause" : "resume"}`, { method: "POST" }),
+    onSuccess: refresh,
+  });
+}
+
+/** Hapus aturan (transaksi yang sudah tercatat tetap ada). Detail aturan ini tidak dimuat ulang: sudah tidak ada (404). */
+export function useDeleteRecurringIncome(id: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () => request<MessageResult>(`/api/v1/recurring/${id}`, { method: "DELETE" }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        predicate: (query) => query.queryKey[0] !== "categories" && !(query.queryKey[0] === "recurring" && query.queryKey[1] === id),
+      }),
   });
 }
 

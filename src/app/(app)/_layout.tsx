@@ -18,6 +18,9 @@ export default function AppLayout() {
       <Stack.Screen name="debt/[id]/index" />
       <Stack.Screen name="categories" />
       <Stack.Screen name="category/[id]" />
+      <Stack.Screen name="recurring/index" />
+      <Stack.Screen name="recurring/new" />
+      <Stack.Screen name="recurring/[id]" />
       <Stack.Screen name="trash" />
       <Stack.Screen name="onboarding" />
       <Stack.Screen name="summary" />
